@@ -7,7 +7,8 @@ config_version=5
 
 config/name="Creature World RPG"
 config/description="An original open-world creature RPG for PC."
-config/version="0.1.0"
+config/version="0.2.0"
+run/main_scene="res://game/scenes/main.tscn"
 
 [display]
 
@@ -16,6 +17,7 @@ window/size/viewport_height=360
 window/size/window_width_override=1280
 window/size/window_height_override=720
 window/stretch/mode="viewport"
+window/stretch/aspect="keep"
 
 [rendering]
 
