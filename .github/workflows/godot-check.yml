@@ -11,12 +11,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install Godot 4.3
+      - name: Install Godot 4.0.2
         run: |
-          curl -L --fail --retry 3 -o godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          curl -L --fail --retry 3 -o godot.zip https://github.com/godotengine/godot/releases/download/4.0.2-stable/Godot_v4.0.2-stable_linux.x86_64.zip
           unzip godot.zip
-          chmod +x Godot_v4.3-stable_linux.x86_64
-          sudo mv Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
+          chmod +x Godot_v4.0.2-stable_linux.x86_64
+          sudo mv Godot_v4.0.2-stable_linux.x86_64 /usr/local/bin/godot
       - name: Import project resources
         run: godot --headless --editor --path . --quit
       - name: Launch main scene headlessly
