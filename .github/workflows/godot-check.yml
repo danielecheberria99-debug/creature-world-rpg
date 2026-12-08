@@ -9,14 +9,15 @@ on:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    container:
-      image: barichello/godot-ci:4.3.0
     steps:
-      - name: Checkout project
-        uses: actions/checkout@v4
-      - name: Show Godot version
-        run: godot --version
+      - uses: actions/checkout@v4
+      - name: Install Godot 4.3
+        run: |
+          curl -L --fail --retry 3 -o godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip godot.zip
+          chmod +x Godot_v4.3-stable_linux.x86_64
+          sudo mv Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
       - name: Import project resources
         run: godot --headless --editor --path . --quit
-      - name: Parse and launch main scene
+      - name: Launch main scene headlessly
         run: godot --headless --path . --quit-after 2
