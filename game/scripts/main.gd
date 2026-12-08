@@ -39,6 +39,11 @@ const COL_INK := Color(0.055, 0.075, 0.105)
 const COL_CREAM := Color(0.96, 0.91, 0.77)
 const COL_GOLD := Color(0.98, 0.75, 0.35)
 const COL_MINT := Color(0.48, 0.86, 0.68)
+const PLAYER_SPRITE = preload("res://art/characters/player_idle.svg")
+const LUMIPUP_SPRITE = preload("res://art/creatures/lumipup.svg")
+const MOSSKIP_SPRITE = preload("res://art/creatures/mosskip.svg")
+const CINDLET_SPRITE = preload("res://art/creatures/cindlet.svg")
+const BUBBLOON_SPRITE = preload("res://art/creatures/bubbloon.svg")
 
 func _ready() -> void:
     rng.randomize()
@@ -362,32 +367,15 @@ func _draw_rocks(camera: Vector2) -> void:
 func _draw_player(p: Vector2) -> void:
     var bob := int(sin(anim_time * 9.0) * 1.5)
     _draw_pixel_shadow(p + Vector2(0, 13), Vector2(10, 4))
-    draw_rect(Rect2(p + Vector2(-7, -7 + bob), Vector2(14, 18)), Color(0.21, 0.35, 0.54))
-    draw_rect(Rect2(p + Vector2(-6, -17 + bob), Vector2(12, 12)), Color(0.85, 0.64, 0.46))
-    draw_rect(Rect2(p + Vector2(-8, -20 + bob), Vector2(16, 6)), Color(0.88, 0.55, 0.30))
-    draw_rect(Rect2(p + Vector2(-7, -14 + bob), Vector2(14, 3)), Color(0.25, 0.20, 0.19))
-    draw_rect(Rect2(p + Vector2(-5, 8 + bob), Vector2(4, 6)), Color(0.23, 0.20, 0.20))
-    draw_rect(Rect2(p + Vector2(2, 8 + bob), Vector2(4, 6)), Color(0.23, 0.20, 0.20))
-    draw_rect(Rect2(p + Vector2(-4, -12 + bob), Vector2(2, 2)), COL_INK)
-    draw_rect(Rect2(p + Vector2(3, -12 + bob), Vector2(2, 2)), COL_INK)
+    draw_texture_rect(PLAYER_SPRITE, Rect2(p + Vector2(-12, -25 + bob), Vector2(24, 32)), false)
 
 func _draw_pixel_shadow(center: Vector2, radius: Vector2) -> void:
     draw_rect(Rect2(center - radius, radius * 2.0), Color(0.09, 0.18, 0.14, 0.55))
 
 func _draw_companion(p: Vector2) -> void:
     var bob := int(sin(anim_time * 6.0 + 1.0) * 2.0)
-    draw_rect(Rect2(p + Vector2(-10, 2 + bob), Vector2(22, 12)), Color(0.08, 0.21, 0.22, 0.6))
-    draw_rect(Rect2(p + Vector2(-8, -7 + bob), Vector2(17, 15)), Color(0.28, 0.72, 0.63))
-    draw_rect(Rect2(p + Vector2(-7, -15 + bob), Vector2(7, 10)), Color(0.20, 0.56, 0.53))
-    draw_rect(Rect2(p + Vector2(3, -15 + bob), Vector2(7, 10)), Color(0.20, 0.56, 0.53))
-    draw_rect(Rect2(p + Vector2(-6, -17 + bob), Vector2(5, 5)), Color(0.94, 0.78, 0.54))
-    draw_rect(Rect2(p + Vector2(4, -17 + bob), Vector2(5, 5)), Color(0.94, 0.78, 0.54))
-    draw_rect(Rect2(p + Vector2(-5, -2 + bob), Vector2(2, 2)), COL_INK)
-    draw_rect(Rect2(p + Vector2(4, -2 + bob), Vector2(2, 2)), COL_INK)
-    draw_rect(Rect2(p + Vector2(10, -2 + bob), Vector2(8, 5)), Color(0.95, 0.71, 0.37))
-    draw_rect(Rect2(p + Vector2(15, -6 + bob), Vector2(9, 7)), Color(1.0, 0.85, 0.52))
-    draw_rect(Rect2(p + Vector2(-4, 7 + bob), Vector2(4, 5)), Color(0.18, 0.47, 0.44))
-    draw_rect(Rect2(p + Vector2(4, 7 + bob), Vector2(4, 5)), Color(0.18, 0.47, 0.44))
+    _draw_pixel_shadow(p + Vector2(0, 11), Vector2(10, 3))
+    draw_texture_rect(LUMIPUP_SPRITE, Rect2(p + Vector2(-13, -20 + bob), Vector2(30, 30)), false)
 
 func _draw_hud() -> void:
     draw_rect(Rect2(10, 10, 204, 47), Color(0.045, 0.09, 0.11, 0.92))
@@ -459,83 +447,14 @@ func _draw_battle_screen() -> void:
         draw_string(ThemeDB.fallback_font, Vector2(27, 334), "Pulsa ENTER para continuar", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, COL_GOLD)
 
 func _draw_creature_art(center: Vector2, kind: int, scale: float, enemy_facing: bool) -> void:
-    var flip := -1.0 if enemy_facing else 1.0
-    var body := Color(0.28, 0.72, 0.63)
-    var dark := Color(0.13, 0.42, 0.43)
-    var accent := Color(0.98, 0.78, 0.43)
-    if kind == 1:
-        body = Color(0.88, 0.43, 0.27)
-        dark = Color(0.52, 0.22, 0.20)
-        accent = Color(1.0, 0.78, 0.36)
-    elif kind == 2:
-        body = Color(0.38, 0.62, 0.86)
-        dark = Color(0.20, 0.36, 0.61)
-        accent = Color(0.77, 0.91, 0.96)
-    var s := scale
-    draw_rect(Rect2(center + Vector2(-20 * s, -5 * s), Vector2(40 * s, 25 * s)), body)
-    draw_rect(Rect2(center + Vector2(-14 * s, -17 * s), Vector2(28 * s, 18 * s)), body)
-    draw_rect(Rect2(center + Vector2(-17 * s, -25 * s), Vector2(10 * s, 14 * s)), dark)
-    draw_rect(Rect2(center + Vector2(7 * s, -25 * s), Vector2(10 * s, 14 * s)), dark)
-    draw_rect(Rect2(center + Vector2(-15 * s, -25 * s), Vector2(6 * s, 7 * s)), accent)
-    draw_rect(Rect2(center + Vector2(9 * s, -25 * s), Vector2(6 * s, 7 * s)), accent)
-    draw_rect(Rect2(center + Vector2(-12 * s, -9 * s), Vector2(5 * s, 5 * s)), COL_INK)
-    draw_rect(Rect2(center + Vector2(7 * s, -9 * s), Vector2(5 * s, 5 * s)), COL_INK)
-    draw_rect(Rect2(center + Vector2(-11 * s, 14 * s), Vector2(8 * s, 10 * s)), dark)
-    draw_rect(Rect2(center + Vector2(5 * s, 14 * s), Vector2(8 * s, 10 * s)), dark)
-    draw_rect(Rect2(center + Vector2(16 * s * flip, -2 * s), Vector2(17 * s, 7 * s)), accent)
-    draw_rect(Rect2(center + Vector2(28 * s * flip, -8 * s), Vector2(9 * s, 9 * s)), accent)
+    var sprite: Texture2D = LUMIPUP_SPRITE
+    if enemy_facing:
+        if kind == 0:
+            sprite = MOSSKIP_SPRITE
+        elif kind == 1:
+            sprite = CINDLET_SPRITE
+        elif kind == 2:
+            sprite = BUBBLOON_SPRITE
+    var bob := int(sin(anim_time * 4.0 + kind) * 2.0)
+    draw_texture_rect(sprite, Rect2(center + Vector2(-16 * scale, -22 * scale + bob), Vector2(32 * scale, 32 * scale)), false)
 
-
-func _save_game() -> void:
-    var data := ConfigFile.new()
-    data.set_value("player", "x", player_pos.x)
-    data.set_value("player", "y", player_pos.y)
-    data.set_value("player", "hp", player_hp)
-    data.set_value("player", "max_hp", player_max_hp)
-    data.set_value("player", "level", player_level)
-    data.set_value("player", "xp", player_xp)
-    data.set_value("progress", "quest_complete", quest_complete)
-    data.set_value("collection", "species", collection)
-    var error := data.save("user://valle_lumen_save.cfg")
-    save_notice = "PARTIDA GUARDADA" if error == OK else "ERROR AL GUARDAR"
-    save_notice_timer = 2.5
-
-func _load_game() -> void:
-    var data := ConfigFile.new()
-    var error := data.load("user://valle_lumen_save.cfg")
-    if error != OK:
-        save_notice = "NO HAY PARTIDA GUARDADA"
-        save_notice_timer = 2.5
-        return
-    player_pos = Vector2(
-        float(data.get_value("player", "x", 420.0)),
-        float(data.get_value("player", "y", 650.0))
-    )
-    player_hp = int(data.get_value("player", "hp", player_max_hp))
-    player_max_hp = int(data.get_value("player", "max_hp", 42))
-    player_hp = clampi(player_hp, 1, player_max_hp)
-    player_level = int(data.get_value("player", "level", 3))
-    player_xp = int(data.get_value("player", "xp", 0))
-    quest_complete = bool(data.get_value("progress", "quest_complete", false))
-    collection = data.get_value("collection", "species", ["Lumipup"])
-    captured_count = collection.size()
-    dialogue = ""
-    show_codex = false
-    save_notice = "PARTIDA CARGADA"
-    save_notice_timer = 2.5
-
-func _draw_codex() -> void:
-    draw_rect(Rect2(72, 38, 496, 284), Color(0.025, 0.055, 0.07, 0.97))
-    draw_rect(Rect2(72, 38, 496, 284), Color(0.61, 0.75, 0.60), false, 2.0)
-    draw_string(ThemeDB.fallback_font, Vector2(94, 68), "CUADERNO DE VÍNCULOS", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, COL_GOLD)
-    draw_string(ThemeDB.fallback_font, Vector2(94, 91), "Criaturas que han decidido viajar contigo", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, COL_CREAM)
-    var row := 0
-    for species in collection:
-        var y := 120 + row * 25
-        draw_rect(Rect2(94, y - 13, 450, 21), Color(0.10, 0.17, 0.16, 0.88))
-        draw_rect(Rect2(101, y - 7, 8, 8), COL_MINT if row == 0 else COL_GOLD)
-        draw_string(ThemeDB.fallback_font, Vector2(120, y), str(species), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, COL_CREAM)
-        row += 1
-        if row >= 7:
-            break
-    draw_string(ThemeDB.fallback_font, Vector2(94, 295), "F5 Guardar    F9 Cargar    C / ESC Cerrar", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, COL_GOLD)
