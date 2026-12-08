@@ -93,7 +93,7 @@ func _update_player(delta: float) -> void:
             encounter_meter = maxf(0.0, encounter_meter - delta * 40.0)
 
 func _input(event: InputEvent) -> void:
-    if not event is InputEventKey:
+    if not (event is InputEventKey):
         return
     var key_event := event as InputEventKey
     if not key_event.pressed or key_event.echo:
@@ -458,3 +458,60 @@ func _draw_creature_art(center: Vector2, kind: int, scale: float, enemy_facing: 
     var bob := int(sin(anim_time * 4.0 + kind) * 2.0)
     draw_texture_rect(sprite, Rect2(center + Vector2(-16 * scale, -22 * scale + bob), Vector2(32 * scale, 32 * scale)), false)
 
+
+func _save_game() -> void:
+    var data := ConfigFile.new()
+    data.set_value("player", "x", player_pos.x)
+    data.set_value("player", "y", player_pos.y)
+    data.set_value("player", "hp", player_hp)
+    data.set_value("player", "max_hp", player_max_hp)
+    data.set_value("player", "level", player_level)
+    data.set_value("player", "xp", player_xp)
+    data.set_value("progress", "quest_complete", quest_complete)
+    data.set_value("collection", "species", collection)
+    var error := data.save("user://valle_lumen_save.cfg")
+    save_notice = "PARTIDA GUARDADA" if error == OK else "ERROR AL GUARDAR"
+    save_notice_timer = 2.5
+
+func _load_game() -> void:
+    var data := ConfigFile.new()
+    var error := data.load("user://valle_lumen_save.cfg")
+    if error != OK:
+        save_notice = "NO HAY PARTIDA GUARDADA"
+        save_notice_timer = 2.5
+        return
+    player_pos = Vector2(
+        float(data.get_value("player", "x", 420.0)),
+        float(data.get_value("player", "y", 650.0))
+    )
+    player_hp = int(data.get_value("player", "hp", player_max_hp))
+    player_max_hp = int(data.get_value("player", "max_hp", 42))
+    player_hp = clampi(player_hp, 1, player_max_hp)
+    player_level = int(data.get_value("player", "level", 3))
+    player_xp = int(data.get_value("player", "xp", 0))
+    quest_complete = bool(data.get_value("progress", "quest_complete", false))
+    var loaded_species: Array = data.get_value("collection", "species", ["Lumipup"])
+    collection.clear()
+    for species in loaded_species:
+        collection.append(str(species))
+    captured_count = collection.size()
+    dialogue = ""
+    show_codex = false
+    save_notice = "PARTIDA CARGADA"
+    save_notice_timer = 2.5
+
+func _draw_codex() -> void:
+    draw_rect(Rect2(72, 38, 496, 284), Color(0.025, 0.055, 0.07, 0.97))
+    draw_rect(Rect2(72, 38, 496, 284), Color(0.61, 0.75, 0.60), false, 2.0)
+    draw_string(ThemeDB.fallback_font, Vector2(94, 68), "CUADERNO DE VÍNCULOS", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, COL_GOLD)
+    draw_string(ThemeDB.fallback_font, Vector2(94, 91), "Criaturas que han decidido viajar contigo", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, COL_CREAM)
+    var row := 0
+    for species in collection:
+        var y := 120 + row * 25
+        draw_rect(Rect2(94, y - 13, 450, 21), Color(0.10, 0.17, 0.16, 0.88))
+        draw_rect(Rect2(101, y - 7, 8, 8), COL_MINT if row == 0 else COL_GOLD)
+        draw_string(ThemeDB.fallback_font, Vector2(120, y), str(species), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, COL_CREAM)
+        row += 1
+        if row >= 7:
+            break
+    draw_string(ThemeDB.fallback_font, Vector2(94, 295), "F5 Guardar    F9 Cargar    C / ESC Cerrar", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, COL_GOLD)
